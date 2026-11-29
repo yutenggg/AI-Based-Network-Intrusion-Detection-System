@@ -15,8 +15,10 @@ const accuracyMetric = document.getElementById("accuracyMetric");
 const precisionMetric = document.getElementById("precisionMetric");
 const recallMetric = document.getElementById("recallMetric");
 const f1Metric = document.getElementById("f1Metric");
+const evaluationRecordSummary = document.getElementById("evaluationRecordSummary");
 
 const attackSummary = document.getElementById("attackSummary");
+const detectionMethodSummary = document.getElementById("detectionMethodSummary");
 const resultsTable = document.getElementById("resultsTable");
 const downloadButton = document.getElementById("downloadButton");
 
@@ -104,6 +106,11 @@ uploadButton.addEventListener("click", async function () {
 
             modelEvaluationSection.hidden = false;
 
+            evaluationRecordSummary.textContent =
+                "Records included in evaluation: " + data.metric_records +
+                " | Excluded (Unknown Ground Truth): " +
+                data.excluded_ground_truth_records;
+
             accuracyMetric.textContent =
                 (data.metrics.accuracy * 100).toFixed(2) + "%";
 
@@ -124,8 +131,10 @@ uploadButton.addEventListener("click", async function () {
         // Generate Attack Summary
 
         attackSummary.replaceChildren();
+        detectionMethodSummary.replaceChildren();
 
-        Object.entries(data.attack_summary).forEach(([attack, count]) => {
+        // Display Attack Summary.
+        Object.entries(data.attack_summary || {}).forEach(([attack, count]) => {
 
             const item = document.createElement("div");
             item.className = "summary-item";
@@ -140,6 +149,24 @@ uploadButton.addEventListener("click", async function () {
             item.appendChild(number);
 
             attackSummary.appendChild(item);
+        });
+
+        // Display Detection Method Summary separately.
+        Object.entries(data.detection_method_summary || {}).forEach(([method, count]) => {
+
+            const item = document.createElement("div");
+            item.className = "summary-item";
+
+            const name = document.createElement("strong");
+            name.textContent = method;
+
+            const number = document.createElement("span");
+            number.textContent = count + " records";
+
+            item.appendChild(name);
+            item.appendChild(number);
+
+            detectionMethodSummary.appendChild(item);
         });
 
         // Display First Page
@@ -222,8 +249,11 @@ function renderDetectionResults(results) {
         const values = [
             result.row,
             result.attack_type,
+            result.detection_method || "XGBoost",
             result.risk_level,
-            result.confidence_score + "%",
+            result.confidence_score === null
+                ? "N/A"
+                : result.confidence_score + "%",
             result.recommendation
         ];
 
@@ -250,7 +280,7 @@ function renderDetectionResults(results) {
 
             // Highlight Risk Level
 
-            if (index === 2) {
+            if (index === 3) {
 
                 cell.className =
                     "risk-" +

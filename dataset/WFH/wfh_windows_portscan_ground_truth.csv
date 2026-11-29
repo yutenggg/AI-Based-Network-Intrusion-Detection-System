@@ -1,0 +1,13 @@
+Timestamp,Flow ID,Src IP,Dst IP,Src Port,Dst Port,Ground Truth Label,Attack Type,Evidence
+26/11/2026 07:15:50 PM,192.168.10.30-192.168.10.20-55762-135-6,192.168.10.30,192.168.10.20,55762,135,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:50 PM,192.168.10.30-192.168.10.20-55762-139-6,192.168.10.30,192.168.10.20,55762,139,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:51 PM,192.168.10.30-192.168.10.20-55764-139-6,192.168.10.30,192.168.10.20,55764,139,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:50 PM,192.168.10.30-192.168.10.20-55762-3389-6,192.168.10.30,192.168.10.20,55762,3389,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:50 PM,192.168.10.30-192.168.10.20-55762-445-6,192.168.10.30,192.168.10.20,55762,445,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:50 PM,192.168.10.30-192.168.10.20-55762-5985-6,192.168.10.30,192.168.10.20,55762,5985,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:51 PM,192.168.10.30-192.168.10.20-55764-5985-6,192.168.10.30,192.168.10.20,55764,5985,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:50 PM,192.168.10.30-192.168.10.20-55762-8080-6,192.168.10.30,192.168.10.20,55762,8080,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:51 PM,192.168.10.30-192.168.10.20-55764-8080-6,192.168.10.30,192.168.10.20,55764,8080,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:51 PM,192.168.10.30-192.168.10.20-55764-135-6,192.168.10.30,192.168.10.20,55764,135,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:51 PM,192.168.10.30-192.168.10.20-55764-3389-6,192.168.10.30,192.168.10.20,55764,3389,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"
+26/11/2026 07:15:51 PM,192.168.10.30-192.168.10.20-55764-445-6,192.168.10.30,192.168.10.20,55764,445,ATTACK,TCP SYN Port Scan,"Kali-to-Windows TCP SYN probe; one forward packet, no backward packet, SYN flag count = 1"

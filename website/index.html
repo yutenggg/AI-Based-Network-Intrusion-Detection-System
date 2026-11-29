@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -56,8 +56,9 @@
             <section id="modelEvaluationSection" hidden>
                 <h2>Model Evaluation</h2>
                 <p class="evaluation-description">
-                    XGBoost model performance based on the uploaded dataset with ground truth labels.
+                    Detection system performance based on uploaded records with independently verified ground truth labels.
                 </p>
+                <p id="evaluationRecordSummary" class="evaluation-description"></p>
 
                 <div class="metrics-container">
 
@@ -88,6 +89,10 @@
             <h2>Attack Summary</h2>
             <div id="attackSummary" class="summary-container"></div>
 
+            <!-- Detection Method Summary -->
+            <h2>Detection Method Summary</h2>
+            <div id="detectionMethodSummary" class="summary-container"></div>
+
             <!-- Detection Results Table -->
             <div class="results-header">
                 <h2>Detection Results</h2>
@@ -100,6 +105,7 @@
                         <tr>
                             <th>Row</th>
                             <th>Attack Type</th>
+                            <th>Detection Method</th>
                             <th>Risk Level</th>
                             <th>Confidence Score</th>
                             <th>Security Recommendation</th>

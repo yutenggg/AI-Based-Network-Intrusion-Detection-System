@@ -7,29 +7,23 @@ import java.util.List;
 import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
 import org.jnetpcap.packet.format.FormatUtils;
 
-// Represents a network flow and calculates its traffic features.
 public class BasicFlow {
 
-	// Defines the separator used when exporting flow features.
 	private final static String separator = ",";
 	private     SummaryStatistics 		fwdPktStats = null;
 	private		SummaryStatistics 		bwdPktStats = null;
 	private 	List<BasicPacketInfo> 	forward = null;
 	private		List<BasicPacketInfo> 	backward = null;
 
-	// Stores packet payload bytes for each traffic direction.
 	private 	long forwardBytes;
 	private 	long backwardBytes;
 	private 	long fHeaderBytes;
 	private 	long bHeaderBytes;
 	
-	// Indicates whether the flow tracks both traffic directions.
 	private 	boolean isBidirectional;
 
-	// Stores the occurrence counts of TCP control flags.
 	private 	HashMap<String, MutableInt> flagCounts;
 
-	// Stores directional TCP PSH, URG, and FIN flag counts.
 	private 	int fPSH_cnt;
 	private 	int bPSH_cnt;
 	private 	int fURG_cnt;
@@ -37,14 +31,12 @@ public class BasicFlow {
 	private     int fFIN_cnt;
 	private     int bFIN_cnt;
 
-	// Stores forward data-packet and minimum segment-size information.
 	private 	long Act_data_pkt_forward;
 	private 	long min_seg_size_forward;
 	private 	int Init_Win_bytes_forward=0;
 	private 	int Init_Win_bytes_backward=0;
 
 
-	// Stores the flow endpoints, protocol, identifier, and timestamps.
 	private		byte[] src;
     private    	byte[] dst;
     private    	int    srcPort;
@@ -55,7 +47,6 @@ public class BasicFlow {
     private    	long   endActiveTime;
     private    	String flowId = null;
     
-    // Stores flow, directional, packet-length, active, and idle statistics.
     private     SummaryStatistics flowIAT = null;
     private     SummaryStatistics forwardIAT = null;
     private     SummaryStatistics backwardIAT = null;
@@ -63,13 +54,11 @@ public class BasicFlow {
     private     SummaryStatistics flowActive = null;
     private     SummaryStatistics flowIdle = null;
     
-    // Records the most recent packet timestamps and activity timeout.
     private	    long   flowLastSeen;
     private     long   forwardLastSeen;
     private     long   backwardLastSeen;
     private     long   activityTimeout;
 
-	// Creates a flow using explicitly supplied endpoint information.
 	public BasicFlow(boolean isBidirectional,BasicPacketInfo packet, byte[] flowSrc, byte[] flowDst, int flowSrcPort, int flowDstPort, long activityTimeout) {
 		super();
 		this.activityTimeout = activityTimeout;
@@ -82,7 +71,6 @@ public class BasicFlow {
 		this.dstPort = flowDstPort;
 	}    
     
-	// Creates a flow with the specified direction setting and first packet.
 	public BasicFlow(boolean isBidirectional,BasicPacketInfo packet, long activityTimeout) {
 		super();
 		this.activityTimeout = activityTimeout;
@@ -91,7 +79,6 @@ public class BasicFlow {
 		this.firstPacket(packet);
 	}
 
-	// Creates a bidirectional flow using its first packet.
 	public BasicFlow(BasicPacketInfo packet, long activityTimeout) {
 		super();
 		this.activityTimeout = activityTimeout;
@@ -100,7 +87,6 @@ public class BasicFlow {
 		firstPacket(packet);
 	}
 	
-	// Initializes packet collections, statistics, counters, and flow state.
 	public void initParameters(){
 		this.forward = new ArrayList<BasicPacketInfo>();
 		this.backward = new ArrayList<BasicPacketInfo>();
@@ -132,7 +118,6 @@ public class BasicFlow {
 	}
 	
 	
-	// Initializes flow details and records the first packet.
 	public void firstPacket(BasicPacketInfo packet){
 		updateFlowBulk(packet);
 		detectUpdateSubflows(packet);
@@ -187,7 +172,6 @@ public class BasicFlow {
 		this.flowId = packet.getFlowId();		
 	}
     
-        // Adds a packet and updates directional flow statistics.
         public void addPacket(BasicPacketInfo packet){
 		updateFlowBulk(packet);
 		detectUpdateSubflows(packet);
@@ -267,7 +251,6 @@ public class BasicFlow {
 
     }
 
-	// Calculates the forward packet rate in packets per second.
 	public double getfPktsPerSecond(){
 		long duration = this.flowLastSeen - this.flowStartTime;
 		if(duration > 0){
@@ -276,7 +259,6 @@ public class BasicFlow {
 		else
 			return 0;
 	}
-	// Calculates the backward packet rate in packets per second.
 	public double getbPktsPerSecond(){
 		long duration = this.flowLastSeen - this.flowStartTime;
 		if(duration > 0){
@@ -286,7 +268,6 @@ public class BasicFlow {
 			return 0;
 	}
 
-	// Calculates the ratio of backward packets to forward packets.
 	public double getDownUpRatio(){
 		if(this.forward.size() > 0){
 			return (double) this.backward.size() / this.forward.size();
@@ -294,7 +275,6 @@ public class BasicFlow {
 		return 0;
 	}
 
-	// Calculates the average payload size across all flow packets.
 	public double getAvgPacketSize(){
 		if(this.packetCount() > 0){
 			return (this.flowLengthStats.getSum()/this.packetCount());
@@ -302,21 +282,18 @@ public class BasicFlow {
 		return 0;
 	}
 
-	// Calculates the average forward packet payload size.
 	public double fAvgSegmentSize(){
 		if (this.forward.size()!=0)
 			return (this.fwdPktStats.getSum() / (double)this.forward.size());
 		return 0;
 	}
 
-	// Calculates the average backward packet payload size.
 	public double bAvgSegmentSize(){
 		if (this.backward.size()!=0)
 			return (this.bwdPktStats.getSum() / (double)this.backward.size());
 		return 0;
 	}
 
-    // Creates counters for the supported TCP control flags.
     public void initFlags(){
 		flagCounts.put("FIN", new MutableInt());
 		flagCounts.put("SYN", new MutableInt());
@@ -328,7 +305,6 @@ public class BasicFlow {
 		flagCounts.put("ECE", new MutableInt());
 	}
 
-	// Updates TCP flag counters using the current packet.
 	public void checkFlags(BasicPacketInfo packet){
 		if(packet.hasFlagFIN()){
 			//MutableInt count1 = flagCounts.get("FIN");
@@ -375,7 +351,6 @@ public class BasicFlow {
 
 
 
-	// Calculates average forward bytes per subflow.
 	public long getSflow_fbytes(){
 		if(sfCount <= 0) return 0;
 		return this.forwardBytes/sfCount;
@@ -395,12 +370,10 @@ public class BasicFlow {
 		return this.backward.size()/sfCount;
 	}
 
-	// Stores subflow timing information and the subflow counter.
 	private long sfLastPacketTS=-1;
 	private int sfCount=0;
 	private long sfAcHelper=-1;
 
-	// Detects subflow boundaries using packet time intervals.
 	void detectUpdateSubflows( BasicPacketInfo packet ){
 		if(sfLastPacketTS == -1){
 			sfLastPacketTS = packet.getTimeStamp();
@@ -418,7 +391,6 @@ public class BasicFlow {
 	}
 
 	//////////////////////////////
-	// Stores forward and backward bulk traffic statistics.
 	private long fbulkDuration=0;
 	private long fbulkPacketCount=0;
 	private long fbulkSizeTotal=0;
@@ -437,7 +409,6 @@ public class BasicFlow {
 	private long blastBulkTS=0;
 
 
-	// Determines the packet direction and updates its bulk statistics.
 	public void updateFlowBulk (BasicPacketInfo packet){
 
 		if(this.src == packet.getSrc()){
@@ -448,7 +419,6 @@ public class BasicFlow {
 
 	}
 
-	// Tracks consecutive forward payload packets belonging to a bulk.
 	public void updateForwardBulk(BasicPacketInfo packet, long tsOflastBulkInOther){
 
 		long size=packet.getPayloadBytes();
@@ -491,7 +461,6 @@ public class BasicFlow {
 		}
 	}
 
-	// Tracks consecutive backward payload packets belonging to a bulk.
 	public void updateBackwardBulk(BasicPacketInfo packet , long tsOflastBulkInOther){
 		/*bAvgBytesPerBulk =0;
 		bbulkSizeTotal=0;
@@ -537,7 +506,6 @@ public class BasicFlow {
 
 	}
 
-	// Provides access to the calculated forward bulk statistics.
 	public  long fbulkStateCount() {
 		return fbulkStateCount;
 	}
@@ -584,7 +552,6 @@ public class BasicFlow {
 
 
 	//new features server
-	// Provides access to the calculated backward bulk statistics.
 	public long bbulkPacketCount() {
 		return bbulkPacketCount;
 	}
@@ -627,7 +594,6 @@ public class BasicFlow {
 	////////////////////////////
 
 
-    // Updates active and idle periods based on the configured threshold.
     public void updateActiveIdleTime(long currentTime, long threshold){
     	if ((currentTime - this.endActiveTime) > threshold){
     		if((this.endActiveTime - this.startActiveTime) > 0){
@@ -641,7 +607,6 @@ public class BasicFlow {
     	}
     }
     
-    // Finalizes active time and calculates any remaining idle period.
     public void endActiveIdleTime(long currentTime, long threshold, long flowTimeOut, boolean isFlagEnd){
 		
     	if((this.endActiveTime - this.startActiveTime) > 0){
@@ -653,7 +618,6 @@ public class BasicFlow {
     	}
     }    
 
-    // Exports the calculated flow features as a comma-separated string.
     public String dumpFlowBasedFeatures(){
     	String dump = "";
 		dump+=this.flowId+",";
@@ -790,7 +754,6 @@ public class BasicFlow {
     	return dump;
     }      
     
-    // Returns the total number of packets stored in the flow.
     public int packetCount(){
     	if(isBidirectional){
     		return (this.forward.size() + this.backward.size()); 
@@ -799,7 +762,6 @@ public class BasicFlow {
     	}
     }
     
-	// Provides access to the forward and backward packet collections.
 	public List<BasicPacketInfo> getForward() {
 		return new ArrayList<>(forward);
 	}
@@ -860,7 +822,6 @@ public class BasicFlow {
 		return protocol;
 	}
 	
-	// Converts the numeric protocol identifier into a readable name.
 	public String getProtocolStr() {
 		switch(this.protocol){
 		case(6):
@@ -915,7 +876,6 @@ public class BasicFlow {
 		this.endActiveTime = endActiveTime;
 	}
 		
-	// Returns the source and destination IP addresses as strings.
 	public String getSrcIP() {
 		return FormatUtils.ip(src);
 	}
@@ -928,12 +888,10 @@ public class BasicFlow {
 		return DateFormatter.parseDateFromLong(flowStartTime/1000L, "dd/MM/yyyy hh:mm:ss");
 	}
 	
-	// Returns the elapsed time between the first and last flow packets.
 	public long getFlowDuration() {
 		return flowLastSeen - flowStartTime;
 	}
 	
-	// Provides access to forward and backward packet statistics.
 	public long getTotalFwdPackets() {
 		return fwdPktStats.getN();
 	}
@@ -982,23 +940,19 @@ public class BasicFlow {
 		return (bwdPktStats.getN() > 0L)? bwdPktStats.getStandardDeviation():0;
 	}
 	
-	// Calculates the total flow byte rate in bytes per second.
 	public double getFlowBytesPerSec(){
 		//flow duration is in microseconds, therefore packets per seconds = packets / (duration/1000000)
 		return ((double)(forwardBytes+backwardBytes))/((double)getFlowDuration()/1000000L);
 	}
 	
-	// Calculates the total flow packet rate in packets per second.
 	public double getFlowPacketsPerSec() {
 		return ((double)packetCount())/((double)getFlowDuration()/1000000L);
 	}
 	
-	// Provides access to flow inter-arrival-time statistics.
 	public SummaryStatistics getFlowIAT() {
 		return flowIAT;
 	}
 	
-	// Returns forward and backward inter-arrival-time measurements.
 	public double getFwdIATTotal() {
 		return (forward.size()>1)? forwardIAT.getSum():0;
 	}
@@ -1039,7 +993,6 @@ public class BasicFlow {
 		return (backward.size()>1)? backwardIAT.getMin():0;
 	}
 	
-	// Provides access to directional TCP flag and header statistics.
 	public int getFwdPSHFlags() {
 		return fPSH_cnt;
 	}
@@ -1082,7 +1035,6 @@ public class BasicFlow {
 		return bHeaderBytes;
 	}
 	
-	// Returns packet-length and packet-variance measurements.
 	public double getMinPacketLength() {
 		return (forward.size() > 0 || backward.size() > 0)? flowLengthStats.getMin():0;
 	}
@@ -1103,12 +1055,10 @@ public class BasicFlow {
 		return (forward.size() > 0 || backward.size() > 0)? flowLengthStats.getVariance():0;
 	}
 	
-	// Returns the count of a specified TCP flag.
 	public int getFlagCount(String key) {
 		return flagCounts.get(key).value;
 	}
 	
-	// Provides access to initial window, data-packet, and segment-size values.
 	public int getInit_Win_bytes_forward() {
 		return Init_Win_bytes_forward;
 	}
@@ -1125,7 +1075,6 @@ public class BasicFlow {
 		return min_seg_size_forward;
 	}
 	
-	// Returns active-period and idle-period statistical measurements.
 	public double getActiveMean() {
 		return (flowActive.getN()>0)? flowActive.getMean():0;
 	} 
@@ -1158,7 +1107,6 @@ public class BasicFlow {
 		return (flowIdle.getN()>0)? flowIdle.getMin():0;
 	}
 	
-	// Returns the flow label, which currently requires manual assignment.
 	public String getLabel() {
 		//the original is "|". I think it should be "||" need to check,
 		/*if(FormatUtils.ip(src).equals("147.32.84.165") || FormatUtils.ip(dst).equals("147.32.84.165")){
@@ -1170,7 +1118,6 @@ public class BasicFlow {
         return "NeedManualLabel";
     }
 	
-    // Exports the extended flow feature set in a fixed column order.
     public String dumpFlowBasedFeaturesEx() {
     	StringBuilder dump = new StringBuilder();
     	
@@ -1344,7 +1291,6 @@ public class BasicFlow {
     	return dump.toString();
     }
 }
-// Provides a simple mutable integer counter for TCP flag statistics.
 class MutableInt {
 	int value = 0; // note that we start at 1 since we're counting
 	public void increment () { ++value;      }

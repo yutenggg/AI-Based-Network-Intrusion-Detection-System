@@ -1,0 +1,6 @@
+Timestamp,Flow ID,Src IP,Dst IP,Src Port,Dst Port,Ground Truth Label,Attack Type,Evidence
+26/11/2026 07:26:50 PM,192.168.10.30-192.168.10.10-38632-22-6,192.168.10.30,192.168.10.10,38632,22,BENIGN,Successful SSH login,Ubuntu journal: Accepted password
+26/11/2026 07:30:26 PM,192.168.10.30-192.168.10.10-38632-22-6,192.168.10.30,192.168.10.10,38632,22,BENIGN,Established SSH session continuation,Same TCP 4-tuple as the established SSH session; no new SYN in the second packet segment; original session has Ubuntu Accepted password record
+26/11/2026 07:30:34 PM,192.168.10.30-192.168.10.10-40824-22-6,192.168.10.30,192.168.10.10,40824,22,BENIGN,Successful SSH login,Ubuntu journal: Accepted password
+26/11/2026 07:32:22 PM,192.168.10.30-192.168.10.10-40798-22-6,192.168.10.30,192.168.10.10,40798,22,ATTACK,Single SSH authentication failure,Ubuntu journal: Failed password
+27/11/2026 01:48:32 AM,192.168.10.30-192.168.10.10-35344-22-6,192.168.10.30,192.168.10.10,35344,22,ATTACK,Repeated SSH authentication failures,Ubuntu journal: repeated Failed password
